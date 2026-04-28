@@ -3,251 +3,141 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Дашборд: Рейтинг поставщиков | PetroEarth Accessibility</title>
+    <title>Универсальный Дашборд Поставщиков</title>
     <style>
         :root {
-            --bg-body: #f4f7f6;
-            --bg-card: #ffffff;
-            --text-main: #2c3e50;
-            --accent: #27ae60;
-            --danger: #e74c3c;
-            --focus-ring: 3px solid #3498db;
+            --green: #2ecc71; --dark: #27ae60; --danger: #e74c3c;
+            --bg: #f8f9fa; --card-bg: #ffffff; --text: #2c3e50;
         }
 
-        /* 1. БАЗОВАЯ ДЕСТКОП-ВЕРСИЯ */
-        body {
-            font-family: 'Segoe UI', Tahoma, sans-serif;
-            background-color: var(--bg-body);
-            color: var(--text-main);
-            margin: 0;
-            padding: 20px;
-            transition: all 0.3s ease;
-        }
+        /* БАЗОВЫЕ СТИЛИ */
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); color: var(--text); padding: 20px; transition: 0.3s; }
+        .container { max-width: 1200px; margin: 0 auto; }
+        
+        header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px; background: #fff; padding: 20px; border-radius: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+        .mode-btn { padding: 10px 15px; cursor: pointer; border: 1px solid #ddd; border-radius: 8px; font-weight: bold; margin-left: 5px; }
 
-        .dashboard-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 30px;
-            flex-wrap: wrap;
-            gap: 15px;
-        }
+        /* ФОРМА ДОБАВЛЕНИЯ */
+        .add-form { background: #fff; padding: 25px; border-radius: 15px; margin-bottom: 30px; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; border: 2px solid var(--green); }
+        .add-form input { padding: 10px; border: 1px solid #ddd; border-radius: 8px; }
+        .add-form button { background: var(--green); color: white; border: none; font-weight: bold; border-radius: 8px; cursor: pointer; }
 
-        .controls-panel {
-            background: #ddd;
-            padding: 10px;
-            border-radius: 8px;
-            display: flex;
-            gap: 10px;
-        }
+        /* СЕТКА КАРТОЧЕК */
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 20px; }
+        .card { background: var(--card-bg); padding: 20px; border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.05); position: relative; }
+        
+        /* ФАКТОРЫ */
+        .factor { margin-bottom: 12px; }
+        .factor label { font-size: 14px; font-weight: 600; }
+        .bar-bg { background: #eee; height: 12px; border-radius: 6px; overflow: hidden; margin-top: 5px; }
+        .bar-fill { height: 100%; background: var(--green); transition: 1s; }
 
-        button {
-            padding: 10px 15px;
-            cursor: pointer;
-            border: 1px solid #ccc;
-            border-radius: 5px;
-            font-weight: bold;
-        }
+        /* РЕЖИМ СЛАБОВИДЯЩИХ */
+        body.mode-low-vision { background: #000; color: #ff0; }
+        body.mode-low-vision .card, body.mode-low-vision header, body.mode-low-vision .add-form { background: #000; border: 2px solid #ff0; color: #ff0; }
+        body.mode-low-vision .bar-fill { background: #ff0; }
+        body.mode-low-vision input { background: #222; color: #ff0; border: 1px solid #ff0; }
 
-        button:focus { outline: var(--focus-ring); }
+        /* РЕЖИМ СЛАБОСЛЫШАЩИХ */
+        .alert-flash { animation: flash 1s infinite; }
+        @keyframes flash { 50% { box-shadow: 0 0 30px var(--danger); border-color: var(--danger); } }
 
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-            gap: 20px;
-        }
-
-        .card {
-            background: var(--bg-card);
-            padding: 20px;
-            border-radius: 12px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-        }
-
-        /* Визуализация рейтинга (Прогресс-бары) */
-        .stat-row { margin-bottom: 15px; }
-        .bar-container {
-            background: #eee;
-            height: 20px;
-            border-radius: 10px;
-            overflow: hidden;
-            margin-top: 5px;
-        }
-        .bar { height: 100%; background: var(--accent); transition: width 1s; }
-
-        /* 2. ВЕРСИЯ ДЛЯ СЛАБОВИДЯЩИХ (High Contrast) */
-        body.mode-low-vision {
-            --bg-body: #000000;
-            --bg-card: #000000;
-            --text-main: #ffff00; /* Желтый на черном */
-            --accent: #ffff00;
-            --danger: #ff0000;
-            font-size: 1.2rem;
-        }
-        body.mode-low-vision .card { border: 2px solid #ffff00; }
-        body.mode-low-vision .bar-container { border: 1px solid #ffff00; background: #333; }
-
-        /* 3. ВЕРСИЯ ДЛЯ СЛАБОСЛЫШАЩИХ */
-        .visual-alert {
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            background: var(--danger);
-            color: white;
-            padding: 15px;
-            border-radius: 8px;
-            display: none;
-            z-index: 1000;
-        }
-
-        /* Анимация вспышки для слабослышащих */
-        @keyframes flash-border {
-            0% { box-shadow: 0 0 0px var(--danger); }
-            50% { box-shadow: 0 0 30px var(--danger); }
-            100% { box-shadow: 0 0 0px var(--danger); }
-        }
-        .critical-event { animation: flash-border 1s infinite; }
-
-        .log-panel {
-            margin-top: 30px;
-            background: #fff;
-            padding: 15px;
-            border: 1px solid #ccc;
-            max-height: 150px;
-            overflow-y: auto;
-        }
-
-        /* Скрытие/показ таблиц для скринридеров */
-        .data-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-        .data-table th, .data-table td { border: 1px solid var(--text-main); padding: 8px; text-align: left; }
         .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); border: 0; }
-
+        .data-table { width: 100%; border-collapse: collapse; margin-top: 10px; color: inherit; }
+        .data-table td, .data-table th { border: 1px solid #ddd; padding: 5px; }
     </style>
 </head>
 <body>
 
-    <div id="toast" class="visual-alert" role="alert">КРИТИЧЕСКОЕ СОБЫТИЕ: Высокий процент брака!</div>
-
-    <header class="dashboard-header">
-        <h1>Рейтинг поставщиков <span id="mode-label" class="sr-only">Стандартная версия</span></h1>
-        
-        <div class="controls-panel" role="group" aria-label="Переключение режимов доступности">
-            <button onclick="setMode('default')" aria-label="Обычная версия">Обычная</button>
-            <button onclick="setMode('low-vision')" aria-label="Версия для слабовидящих">Слабовидящие</button>
-            <button onclick="setMode('deaf')" aria-label="Версия для слабослышащих">Слабослышащие</button>
-            <span id="sound-status" style="display:none;" aria-hidden="true">🔇 Звук выкл</span>
+<div class="container">
+    <header>
+        <h2>Дашборд Поставщиков</h2>
+        <div>
+            <button class="mode-btn" onclick="setMode('default')">Стандарт</button>
+            <button class="mode-btn" onclick="setMode('low-vision')">Слабовидящие</button>
+            <button class="mode-btn" onclick="setMode('deaf')">Слабослышащие</button>
         </div>
     </header>
 
-    <main class="grid">
-        <section class="card" id="supplier-1" aria-labelledby="h-supp-1">
-            <h2 id="h-supp-1">ТОО "Петро-Снаб"</h2>
-            
-            <div class="stat-row">
-                <label>Цена (Эффективность): 90%</label>
-                <div class="bar-container" aria-hidden="true"><div class="bar" style="width: 90%;"></div></div>
-            </div>
-
-            <div class="stat-row">
-                <label>Сроки поставки: 95%</label>
-                <div class="bar-container" aria-hidden="true"><div class="bar" style="width: 95%;"></div></div>
-            </div>
-
-            <div class="stat-row">
-                <label>Брак: 2% (Отлично)</label>
-                <div class="bar-container" aria-hidden="true"><div class="bar" style="width: 2%; background: var(--danger);"></div></div>
-            </div>
-
-            <table class="data-table sr-only" id="table-1">
-                <caption>Числовые показатели ТОО "Петро-Снаб"</caption>
-                <tr><th>Параметр</th><th>Значение</th></tr>
-                <tr><td>Цена</td><td>90%</td></tr>
-                <tr><td>Сроки</td><td>95%</td></tr>
-                <tr><td>Брак</td><td>2%</td></tr>
-            </table>
-        </section>
-
-        <section class="card" id="supplier-2" aria-labelledby="h-supp-2">
-            <h2 id="h-supp-2">Завод "Северный"</h2>
-            <div class="stat-row">
-                <label>Цена: 40% (Дорого)</label>
-                <div class="bar-container" aria-hidden="true"><div class="bar" style="width: 40%;"></div></div>
-            </div>
-            <div class="stat-row">
-                <label>Брак: 25% (КРИТИЧНО)</label>
-                <div class="bar-container" aria-hidden="true"><div class="bar" style="width: 25%; background: var(--danger);"></div></div>
-            </div>
-            <button class="btn-alert" onclick="triggerAlert()">Проверить алерты</button>
-        </section>
-    </main>
-
-    <section class="log-panel">
-        <h3>Журнал событий</h3>
-        <ul id="event-log">
-            <li>Система запущена в штатном режиме.</li>
-        </ul>
+    <section class="add-form" role="region" aria-label="Добавление нового поставщика">
+        <input type="text" id="compName" placeholder="Название компании" required>
+        <input type="number" id="fPrice" placeholder="Цена % (0-100)" max="100">
+        <input type="number" id="fTime" placeholder="Сроки %" max="100">
+        <input type="number" id="fDefect" placeholder="Брак %" max="100">
+        <input type="number" id="fEco" placeholder="Эко-рейтинг %" max="100">
+        <button onclick="addCompany()">+ Добавить</button>
     </section>
 
-    <script>
-        let currentMode = 'default';
+    <div class="grid" id="companyGrid">
+        </div>
+</div>
 
-        function setMode(mode) {
-            currentMode = mode;
-            document.body.className = ''; // Сброс классов
-            const tables = document.querySelectorAll('.data-table');
-            const soundIcon = document.getElementById('sound-status');
+<script>
+    let mode = 'default';
 
-            if (mode === 'low-vision') {
-                document.body.classList.add('mode-low-vision');
-                tables.forEach(t => t.classList.remove('sr-only'));
-                soundIcon.style.display = 'none';
-            } else if (mode === 'deaf') {
-                soundIcon.style.display = 'inline';
-                tables.forEach(t => t.classList.add('sr-only'));
-            } else {
-                tables.forEach(t => t.classList.add('sr-only'));
-                soundIcon.style.display = 'none';
-            }
-            
-            logEvent(`Переключено в режим: ${mode}`);
-        }
-
-        function triggerAlert() {
-            const supplierCard = document.getElementById('supplier-2');
-            const toast = document.getElementById('toast');
-
-            if (currentMode === 'deaf') {
-                // Визуальный алерт для слабослышащих
-                toast.style.display = 'block';
-                supplierCard.classList.add('critical-event');
-                setTimeout(() => {
-                    toast.style.display = 'none';
-                    supplierCard.classList.remove('critical-event');
-                }, 4000);
-            } else if (currentMode === 'low-vision') {
-                // Вибрация и тактильный отклик
-                if ("vibrate" in navigator) navigator.vibrate(500);
-                alert("ВНИМАНИЕ: Высокий брак у Завода 'Северный'!");
-            } else {
-                // Обычный звуковой сигнал (имитация)
-                console.log("Звуковой сигнал: ПИИИИП!");
-                alert("Событие: Проверьте уровень брака.");
-            }
-
-            logEvent("ПРЕДУПРЕЖДЕНИЕ: Обнаружен высокий процент брака!");
-        }
-
-        function logEvent(msg) {
-            const log = document.getElementById('event-log');
-            const entry = document.createElement('li');
-            entry.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
-            log.prepend(entry);
-        }
-        
-        // Поддержка масштабирования клавиатурой
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') toast.style.display = 'none';
+    function setMode(newMode) {
+        mode = newMode;
+        document.body.className = (mode === 'low-vision') ? 'mode-low-vision' : '';
+        const tables = document.querySelectorAll('.data-table');
+        tables.forEach(t => {
+            if(mode === 'low-vision') t.classList.remove('sr-only');
+            else t.classList.add('sr-only');
         });
-    </script>
+    }
+
+    function addCompany() {
+        const name = document.getElementById('compName').value || "Новый поставщик";
+        const price = document.getElementById('fPrice').value || 50;
+        const time = document.getElementById('fTime').value || 50;
+        const defect = document.getElementById('fDefect').value || 0;
+        const eco = document.getElementById('fEco').value || 50;
+
+        const grid = document.getElementById('companyGrid');
+        
+        // Создаем карточку
+        const card = document.createElement('div');
+        card.className = 'card';
+        if (defect > 20) card.classList.add('alert-flash'); // Визуальный алерт для слабослышащих
+
+        card.innerHTML = `
+            <h3>${name}</h3>
+            <div class="factor">
+                <label>Цена: ${price}%</label>
+                <div class="bar-bg" aria-hidden="true"><div class="bar-fill" style="width: ${price}%"></div></div>
+            </div>
+            <div class="factor">
+                <label>Сроки: ${time}%</label>
+                <div class="bar-bg" aria-hidden="true"><div class="bar-fill" style="width: ${time}%"></div></div>
+            </div>
+            <div class="factor">
+                <label>Брак: ${defect}%</label>
+                <div class="bar-bg" aria-hidden="true"><div class="bar-fill" style="width: ${defect}%; background: ${defect > 15 ? 'var(--danger)' : 'var(--green)'}"></div></div>
+            </div>
+            <div class="factor">
+                <label>Экологичность: ${eco}%</label>
+                <div class="bar-bg" aria-hidden="true"><div class="bar-fill" style="width: ${eco}%"></div></div>
+            </div>
+
+            <table class="data-table ${mode === 'low-vision' ? '' : 'sr-only'}">
+                <tr><td>Цена</td><td>${price}%</td></tr>
+                <tr><td>Сроки</td><td>${time}%</td></tr>
+                <tr><td>Брак</td><td>${defect}%</td></tr>
+                <tr><td>Эко</td><td>${eco}%</td></tr>
+            </table>
+        `;
+
+        grid.prepend(card);
+
+        // Тактильный отклик (для слабовидящих)
+        if (mode === 'low-vision' && "vibrate" in navigator) navigator.vibrate(200);
+
+        // Очистка формы
+        document.getElementById('compName').value = '';
+    }
+
+    // Добавим одну компанию для примера сразу
+    window.onload = addCompany;
+</script>
+
 </body>
 </html>
